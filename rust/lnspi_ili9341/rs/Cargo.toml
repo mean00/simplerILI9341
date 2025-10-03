@@ -8,8 +8,8 @@ version = "0.0.0"
 
 [dependencies]
 cty         = "0.2.2"
-rnarduino   =           { path = "../../../../lnArduino/rust/rnArduino/"}
-ili9341     =           { path = "../../ili9341", features = ["hs"]}
+rust_esprit = { path = "../../../../esprit/rust/rust_esprit"}
+ili9341     = { path = "../../ili9341", features = ["hs"]}
 
 [lib]
 name = "lnspi_ili9341"
