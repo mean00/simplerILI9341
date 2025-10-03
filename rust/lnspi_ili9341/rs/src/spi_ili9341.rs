@@ -4,19 +4,19 @@
  *
  */
 extern crate ili9341;
-extern crate rnarduino as rn;
+extern crate rust_esprit as rn;
 
 use rn::rn_gpio as rnGpio;
 use rn::rn_spi::rnSPI;
 
+use rn::rn_fast_gpio_bp::rnFastIO;
 use rn::rn_gpio::rnPin;
-use rn::rn_gpio::rn_fast_gpio::rnFastIO;
 
 use rnPin::NoPin;
 
 use ili9341::access::Ili9341Access;
 use ili9341::ili9341_cmds as cmd;
-use rnarduino::rn_os_helper::delay_ms as rnDelay;
+use rust_esprit::delay_ms as rnDelay;
 
 const SINGLE_TRANSFER: usize = (1 << 16) - 2;
 
