@@ -3,9 +3,10 @@
  *  See license file
  */
 #pragma once
-#include "Arduino.h"
+#include "esprit.h"
 #include "pfxfont.h"
 #include "simpler9341_color.h"
+#include "stdint.h"
 
 #define FAKE_DELAY_COMMAND 0xff
 
