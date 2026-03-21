@@ -9,11 +9,13 @@
  * @param infos
  * @return
  */
-#define debug(...)                                                             \
-  {}
+#define debug(...)                                                                                                     \
+    {                                                                                                                  \
+    }
 #define ILI_TEMPLATE_NAME innerLoop1NC
-#define ILI_TEMPLATE_PROLOG                                                    \
-  {}
+#define ILI_TEMPLATE_PROLOG                                                                                            \
+    {                                                                                                                  \
+    }
 #define ILI_TEMPLATE_NEXT() *p++
 
 #include "simpler9341_ex_ll_1bpp_template.h"
@@ -31,56 +33,55 @@
 void ili9341::drawHSBitmap(int widthInPixel, int height, int wx, int wy, int fgcolor, int bgcolor, const uint8_t *data)
 {
     iliHS hs(data);
-    int nbPixel=widthInPixel*height;
-    int pixel=0;
-    setAddress(wx, wy,  widthInPixel, height);
-    int mask=0;
+    int nbPixel = widthInPixel * height;
+    int pixel = 0;
+    setAddress(wx, wy, widthInPixel, height);
+    int mask = 0;
     int cur;
-    uint16_t *o=_scrbuf;
-    int ready=0;
+    uint16_t *o = _scrbuf;
+    int ready = 0;
 
     uint16_t color;
     dataBegin();
-    while(pixel<nbPixel)
+    while (pixel < nbPixel)
     {
         // load next
-        cur= hs.next();
-        int mask=0x80;
-        for(int i=0;i<8;i++)
+        cur = hs.next();
+        int mask = 0x80;
+        for (int i = 0; i < 8; i++)
         {
-            if(mask & cur)
+            if (mask & cur)
             {
-                color=fgcolor;
-            }else
-                color=bgcolor;
-            mask>>=1;
-            *o++=color;
+                color = fgcolor;
+            }
+            else
+                color = bgcolor;
+            mask >>= 1;
+            *o++ = color;
             ready++;
         }
-        if(ready>(ST7735_BUFFER_SIZE_WORD-16))
+        if (ready > (ST7735_BUFFER_SIZE_WORD - 16))
         { // Flush
-          sendWords(ready,_scrbuf);
-          ready=0;
-          o=_scrbuf;
+            sendWords(ready, _scrbuf);
+            ready = 0;
+            o = _scrbuf;
         }
-        pixel+=8;
+        pixel += 8;
     }
-    if(ready)
-        sendWords(ready,_scrbuf);
+    if (ready)
+        sendWords(ready, _scrbuf);
     dataEnd();
-
 }
 #else
-void ili9341::innerLoop1C(int w, int h, int left, int lineSize, int color,
-                          int bg, uint8_t *p) {
-  Logger("Font compression not activated\n");
-  xAssert(0);
+void ili9341::innerLoop1C(int w, int h, int left, int lineSize, int color, int bg, uint8_t *p)
+{
+    Logger("Font compression not activated\n");
+    xAssert(0);
 }
 
 void ili9341::drawHSBitmap(int widthInPixel, int height, int wx, int wy, int fgcolor, int bgcolor, const uint8_t *data)
 {
     Logger("compression not activated\n");
-    
 }
 #endif
 
