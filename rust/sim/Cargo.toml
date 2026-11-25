@@ -11,8 +11,8 @@ path = "src/app.rs"
 
 [dependencies]
 
-macroquad = "0.4.10"
-ili9341 = { version = "*" , path="../ili9341", features = ["sim","hs"]}
+macroquad = "0.4.14"
+ili9341 = { version = "*" , path="../externals/simpler_SSD1306/rs/simplerSSDL1306", features = ["sim","hs"]}
 simpler_gfx =       { git="https://github.com/mean00/simpler_gfx.git"}
 
 [profile.dev]
