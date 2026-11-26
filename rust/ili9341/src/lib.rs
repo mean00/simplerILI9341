@@ -2,6 +2,8 @@
 #![no_main]
 #![allow(dead_code)]
 #![feature(stmt_expr_attributes)]
+
+pub use simpler_gfx;
 extern crate alloc;
 
 pub mod access;

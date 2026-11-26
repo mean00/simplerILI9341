@@ -3,7 +3,7 @@ use super::Ili9341;
 extern crate std;
 
 impl<'a> Ili9341<'a> {
-    pub fn innerLoop2C(
+    pub fn inner_loop_2c(
         &mut self,
         w: usize,
         h: usize,
@@ -15,7 +15,7 @@ impl<'a> Ili9341<'a> {
     ) {
         panic!("No heatshrink!");
     }
-    pub fn innerLoop1C(
+    pub fn inner_loop_1c(
         &mut self,
         w: usize,
         h: usize,
