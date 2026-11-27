@@ -43,23 +43,43 @@ impl<'a> Ili9341<'a> {
     ///
     ///
     ///
-    fn string_length(&mut self, text: &str) -> usize {
+    pub fn string_length(&mut self, text: &str) -> usize {
         let mut width: usize = 0;
+        let first = self.current_font().font.first as usize;
+        let last = self.current_font().font.last as usize;
         for c in text.chars() {
             width += match c {
                 '\n' | '\r' => 0,
-                x => {
-                    let first = self.current_font().font.first as usize;
-                    let x = x as usize;
-                    if (x < first) || (x > (self.current_font().font.last as usize)) {
-                        return 0;
+                ch => {
+                    let code = ch as usize;
+                    if code < first || code > last {
+                        0
+                    } else {
+                        self.current_font().font.glyphs[code - first].x_advance as usize
                     }
-                    return self.current_font().font.glyphs[(c as usize) - (first as usize)]
-                        .x_advance as usize;
                 }
-            }
+            };
         }
         width
+    }
+
+    pub fn centered_button(
+        &mut self,
+        x: usize,
+        y: usize,
+        w: usize,
+        h: usize,
+        text: &str,
+        font_color: u16,
+        button_color: u16,
+        bg_color: u16,
+    ) {
+        let radius = (h / 4).max(2);
+        self.fill_round_rect(x, y, w, h, radius, bg_color, button_color);
+        let text_w = self.string_length(text);
+        let left = w.saturating_sub(text_w) / 2;
+        self.set_text_color(font_color, button_color);
+        self.print(x + left, y + (h * 3) / 4, text);
     }
     ///
     ///

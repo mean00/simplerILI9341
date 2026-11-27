@@ -42,8 +42,10 @@ pub trait Ili9341Access {
         if n != data.len() {
             panic!("oops");
         }
+        self.data_begin();
         for i in 0..n {
             self.flood_words(sizes[i], data[i]);
         }
+        self.data_end();
     }
 }

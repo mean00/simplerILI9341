@@ -291,7 +291,8 @@ impl<'a> Ili9341<'a> {
             Self::circle_advance(&mut xx, &mut yy, &mut e);
         }
         // interior now
-        self.access.set_address(x0, y0 + radius, w, h - 2 * radius);
-        self.access.flood_words(w * (h + 2 - 2 * radius), incolor);
+        let inner_h = h - 2 * radius;
+        self.access.set_address(x0, y0 + radius, w, inner_h);
+        self.access.flood_words(w * inner_h, incolor);
     }
 }
