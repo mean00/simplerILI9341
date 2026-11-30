@@ -76,10 +76,24 @@ impl<'a> Ili9341<'a> {
     ) {
         let radius = (h / 4).max(2);
         self.fill_round_rect(x, y, w, h, radius, bg_color, button_color);
-        let text_w = self.string_length(text);
+        let max_text_w = w.saturating_sub(4);
+        let mut fit_end = 0;
+        let mut text_w = 0;
+        for (idx, ch) in text.char_indices() {
+            let end = idx + ch.len_utf8();
+            let slice = &text[..end];
+            let cw = self.string_length(slice) + slice.chars().count().saturating_sub(1);
+            if cw <= max_text_w {
+                fit_end = end;
+                text_w = cw;
+            } else {
+                break;
+            }
+        }
+        let clipped = &text[..fit_end];
         let left = w.saturating_sub(text_w) / 2;
         self.set_text_color(font_color, button_color);
-        self.print(x + left, y + (h * 3) / 4, text);
+        self.print(x + left, y + (h * 3) / 4, clipped);
     }
     ///
     ///
@@ -88,17 +102,14 @@ impl<'a> Ili9341<'a> {
         let mut w: usize = w;
         let mut h: usize = h;
 
+        if x >= self.width || y >= self.height || w == 0 || h == 0 {
+            return;
+        }
         if (w + x) >= self.width {
             w = self.width - x;
-            if w <= 0 {
-                return;
-            }
         }
         if (h + y) >= self.height {
             h = self.height - y;
-            if h <= 0 {
-                return;
-            }
         }
 
         self.access.set_address(x, y, w, h);
@@ -134,11 +145,14 @@ impl<'a> Ili9341<'a> {
         if (w <= 0) || (h <= 0) {
             //
             if self.cursor_y > self.current_font().max_height {
+                let clear_h = ((self.current_font().max_height as isize)
+                    + (glyph.y_offset as isize))
+                    .max(0) as usize;
                 self.my_square(
                     self.cursor_x,
                     self.cursor_y - self.current_font().max_height,
                     self.current_font().font.glyphs[0].x_advance as usize, // advance by the 1st char, not necessarily correct
-                    self.current_font().max_height + (glyph.y_offset as usize),
+                    clear_h,
                     self.bg,
                 );
             }
@@ -146,8 +160,8 @@ impl<'a> Ili9341<'a> {
             return;
         }
 
-        let xo = glyph.x_offset; // sic
-        if (self.cursor_x + ((xo as usize) + w)) > self.width {
+        let xo = glyph.x_offset as isize;
+        if ((self.cursor_x as isize) + xo + (w as isize)) > (self.width as isize) {
             self.cursor_x = 0;
             self.cursor_y += self.current_font().font.y_advance as usize;
         }
@@ -217,7 +231,7 @@ impl<'a> Ili9341<'a> {
         }
         y = tmpy as usize;
 
-        let left: usize = glyph.x_offset as usize;
+        let left: usize = (glyph.x_offset as isize).max(0) as usize;
         let mut right: isize = (advv as isize) - (w as isize + (left as isize));
         if right < 0 {
             right = 0;
@@ -291,7 +305,7 @@ impl<'a> Ili9341<'a> {
             let max_height = self.font_infos[index].max_height;
             self.my_square(
                 self.cursor_x,
-                self.cursor_y - max_height,
+                self.cursor_y.saturating_sub(max_height),
                 w,
                 max_height + 2,
                 self.bg,
