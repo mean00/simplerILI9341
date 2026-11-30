@@ -58,6 +58,7 @@ impl<'a> Ili9341<'a> {
                     rank = 6;
                 }
                 let pix = (bits >> rank) & 3;
+                /*
                 #[cfg(feature = "sim")]
                 match pix {
                     0 => std::print!("."),
@@ -66,12 +67,13 @@ impl<'a> Ili9341<'a> {
                     3 => std::print!("#"),
                     _ => (),
                 }
+                */
                 rank -= 2;
                 self.src_buf[col] = color_grad[pix];
                 col += 1;
             }
-            #[cfg(feature = "sim")]
-            std::print!("\n");
+            //#[cfg(feature = "sim")]
+            //std::print!("\n");
             self.access.send_words(&self.src_buf[..line_size]); // TODO
         }
     }

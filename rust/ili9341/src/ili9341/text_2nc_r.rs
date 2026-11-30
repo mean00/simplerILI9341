@@ -59,6 +59,7 @@ impl<'a> Ili9341<'a> {
                     rank = 6;
                 }
                 let pix = (bits >> rank) & 3;
+                /*
                 #[cfg(feature = "sim")]
                 match pix {
                     0 => std::print!("."),
@@ -67,6 +68,7 @@ impl<'a> Ili9341<'a> {
                     3 => std::print!("#"),
                     _ => (),
                 }
+                */
                 rank -= 2;
                 self.src_buf[col] = color_grad[pix];
                 col += 1;

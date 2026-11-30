@@ -1,7 +1,7 @@
 #![no_std]
 #![no_main]
 #![allow(dead_code)]
-#![feature(stmt_expr_attributes)]
+//#![feature(stmt_expr_attributes)]
 
 pub use simpler_gfx;
 extern crate alloc;
