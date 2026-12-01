@@ -208,6 +208,15 @@ impl<'a> Ili9341<'a> {
         self.access.push_colors(data);
         self.access.data_end();
     }
+    pub fn send_column(&mut self, x: usize, y: usize, data: &[u16]) {
+        self.access.send_column(x, y, data);
+    }
+    pub fn bus_session_begin(&mut self) {
+        self.access.bus_session_begin();
+    }
+    pub fn bus_session_end(&mut self) {
+        self.access.bus_session_end();
+    }
     //-------------------------------------------------------------------------------
     pub fn square(&mut self, color: u16, x: usize, y: usize, w: usize, h: usize) {
         self.access.set_address(x, y, w, h);

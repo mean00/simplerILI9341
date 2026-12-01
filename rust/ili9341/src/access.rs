@@ -37,6 +37,17 @@ pub trait Ili9341Access {
             self.send_word(colors[i]);
         }
     }
+    fn bus_session_begin(&mut self) {}
+    fn bus_session_end(&mut self) {}
+    fn send_column(&mut self, x: usize, y: usize, colors: &[u16]) {
+        if colors.is_empty() {
+            return;
+        }
+        self.set_address(x, y, 1, colors.len());
+        self.data_begin();
+        self.push_colors(colors);
+        self.data_end();
+    }
     fn multi_flood_words(&mut self, sizes: &[usize], data: &[u16]) {
         let n = sizes.len();
         if n != data.len() {
