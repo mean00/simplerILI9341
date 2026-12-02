@@ -6,6 +6,7 @@ edition = "2021"
 [features]
 sim = []
 hs = []
+font_2bpp = []
 
 [dependencies]
 cty = "0.2.2"

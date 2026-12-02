@@ -47,11 +47,11 @@ impl<'a> Ili9341<'a> {
         let mut width: usize = 0;
         let first = self.current_font().font.first as usize;
         let last = self.current_font().font.last as usize;
-        for c in text.chars() {
-            width += match c {
-                '\n' | '\r' => 0,
-                ch => {
-                    let code = ch as usize;
+        for &b in text.as_bytes() {
+            width += match b {
+                b'\n' | b'\r' => 0,
+                code => {
+                    let code = code as usize;
                     if code < first || code > last {
                         0
                     } else {
@@ -79,10 +79,12 @@ impl<'a> Ili9341<'a> {
         let max_text_w = w.saturating_sub(4);
         let mut fit_end = 0;
         let mut text_w = 0;
-        for (idx, ch) in text.char_indices() {
-            let end = idx + ch.len_utf8();
+        for end in 1..=text.len() {
+            if !text.is_char_boundary(end) {
+                continue;
+            }
             let slice = &text[..end];
-            let cw = self.string_length(slice) + slice.chars().count().saturating_sub(1);
+            let cw = self.string_length(slice) + slice.len().saturating_sub(1);
             if cw <= max_text_w {
                 fit_end = end;
                 text_w = cw;
@@ -257,20 +259,31 @@ impl<'a> Ili9341<'a> {
         let glyph_data: &[u8] = &(self.current_font().font.bitmap[(glyph.offset as usize)..]);
         match self.current_font().font.bpp {
             1 => {
+                #[cfg(feature = "hs")]
                 if self.current_font().font.shrinked != 0 {
                     self.inner_loop_1c(w, h, left, advv, fg, bg, glyph_data);
                 } else {
                     self.inner_loop_1nc(w, h, left, advv, fg, bg, glyph_data);
                 }
+                #[cfg(not(feature = "hs"))]
+                {
+                    self.inner_loop_1nc(w, h, left, advv, fg, bg, glyph_data);
+                }
             }
+            #[cfg(feature = "font_2bpp")]
             2 => {
+                #[cfg(feature = "hs")]
                 if self.current_font().font.shrinked != 0 {
                     self.inner_loop_2c(w, h, left, advv, fg, bg, glyph_data);
                 } else {
                     self.inner_loop_2nc(w, h, left, advv, fg, bg, glyph_data);
                 }
+                #[cfg(not(feature = "hs"))]
+                {
+                    self.inner_loop_2nc(w, h, left, advv, fg, bg, glyph_data);
+                }
             }
-            _ => panic!("Crap"),
+            _ => {}
         }
         self.access.data_end();
         return glyph.x_advance as usize;
@@ -281,8 +294,8 @@ impl<'a> Ili9341<'a> {
     pub fn print(&mut self, x: usize, y: usize, text: &str) {
         self.cursor_x = x;
         self.cursor_y = y;
-        for c in text.chars() {
-            self.write_char(c);
+        for &b in text.as_bytes() {
+            self.write_char(b as char);
             self.cursor_x += 1;
         }
     }

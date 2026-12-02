@@ -15,17 +15,15 @@ mod geometry;
 mod sin;
 mod text;
 mod text_1nc_r;
+#[cfg(feature = "font_2bpp")]
 mod text_2nc_r;
 
 #[cfg(feature = "hs")]
 use heatshrink_byte as heatshrink;
 #[cfg(feature = "hs")]
 mod text_1c_r;
-#[cfg(feature = "hs")]
+#[cfg(all(feature = "hs", feature = "font_2bpp"))]
 mod text_2c_r;
-
-#[cfg(not(feature = "hs"))]
-mod text_nohs;
 
 #[derive(Copy, Clone)]
 pub enum FontFamily {
